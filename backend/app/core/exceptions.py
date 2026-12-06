@@ -28,3 +28,15 @@ class ConflictError(AppError):
 class RateLimitExceededError(AppError):
     """Exception raised for rate limit exceeded errors."""
     status_code: int = 429
+
+
+
+class InvalidFileError(AppError):
+    """The uploaded file is not acceptable (not a PDF, corrupt, too many pages...)."""
+    status_code: int = 400
+
+
+class FileTooLargeError(AppError):
+    """The uploaded file is bigger than the allowed size."""
+    status_code: int = 413
+

@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from app.api.routes import admin, auth
 from app.core.config import settings
 from app.core.exceptions import AppError, AuthenticationError
+from app.api.routes import admin, auth, documents
 
 logging.basicConfig(
     level=logging.DEBUG if settings.debug else logging.INFO,
@@ -45,7 +46,7 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
 
 app.include_router(auth.router)
 app.include_router(admin.router)
-
+app.include_router(documents.router)
 
 @app.get("/api/health", tags=["health"])
 def health_check() -> dict[str, str]:
