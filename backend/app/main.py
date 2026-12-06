@@ -1,27 +1,52 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from app.config import settings
+from fastapi.responses import JSONResponse
+
+from app.api.routes import admin, auth
+from app.core.config import settings
+from app.core.exceptions import AppError, AuthenticationError
+
+logging.basicConfig(
+    level=logging.DEBUG if settings.debug else logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+UNEXPECTED_ERROR = "Something went wrong. Please try again."
 
 app = FastAPI(title=settings.app_name)
-origins = settings.frontend_urls
-
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=settings.frontend_urls,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-@app.get("/")
-def status_check():
+
+@app.exception_handler(AppError)
+async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
+    """Turn domain errors from services into {"detail": "..."} responses."""
+    headers = {"WWW-Authenticate": "Bearer"} if isinstance(exc, AuthenticationError) else None
+    return JSONResponse(
+        status_code=exc.status_code, content={"detail": exc.message}, headers=headers
+    )
+
+
+@app.exception_handler(Exception)
+async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    """Never leak a stack trace to the client; log it instead."""
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": UNEXPECTED_ERROR})
+
+
+app.include_router(auth.router)
+app.include_router(admin.router)
+
+
+@app.get("/api/health", tags=["health"])
+def health_check() -> dict[str, str]:
     return {"status": "ok"}
-
-
-@app.get("/api/health")
-def health_check():
-    return {"status": "ok"}
-
-
-
