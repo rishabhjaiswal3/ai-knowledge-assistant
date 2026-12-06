@@ -80,18 +80,33 @@ _HYBRID_SQL = text(
 )
 
 
-def retrieve(db: Session, org_id: uuid.UUID, question: str, k: int = 5) -> list[RetrievedChunk]:
-    """Top-k chunks of this org for the question (hybrid vector + keyword search)."""
-    if not isinstance(org_id, uuid.UUID):
-        raise TypeError("org_id must be a UUID from the authenticated caller")
+def validate_question(question: str) -> str:
+    """Normalise whitespace and enforce length limits. Returns the cleaned question."""
     question = " ".join(question.split())
     if not question:
         raise AppError("Question cannot be empty")
     if len(question) > settings.max_question_chars:
         raise AppError(f"Question is too long (max {settings.max_question_chars} characters)")
-    k = max(1, min(k, settings.max_retrieve_k))
+    return question
 
-    query_vector = embed_query(question)
+
+def retrieve(
+    db: Session,
+    org_id: uuid.UUID,
+    question: str,
+    k: int = 5,
+    query_vector: list[float] | None = None,
+) -> list[RetrievedChunk]:
+    """Top-k chunks of this org for the question (hybrid vector + keyword search).
+
+    Pass `query_vector` if the question was already embedded (e.g. by the classifier).
+    """
+    if not isinstance(org_id, uuid.UUID):
+        raise TypeError("org_id must be a UUID from the authenticated caller")
+    question = validate_question(question)
+    k = max(1, min(k, settings.max_retrieve_k))
+    if query_vector is None:
+        query_vector = embed_query(question)
 
     # pgvector 0.8: keep scanning the HNSW index until enough rows pass the org_id filter.
     db.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
