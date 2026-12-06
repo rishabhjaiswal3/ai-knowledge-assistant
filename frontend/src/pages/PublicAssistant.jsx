@@ -1,10 +1,13 @@
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { getPublicAssistant } from '../api/assistant'
+import ChatPanel from '../components/ChatPanel'
 
-// Public page for visitors: /a/:token (no login). The chat itself arrives in Feature 7.
+// Public page for visitors (no login): /a/:token — also used inside the embed iframe (?embed=1).
 export default function PublicAssistant() {
   const { token } = useParams()
+  const [params] = useSearchParams()
+  const embedded = params.get('embed') === '1'
   const info = useQuery({
     queryKey: ['public-assistant', token],
     queryFn: () => getPublicAssistant(token),
@@ -12,7 +15,7 @@ export default function PublicAssistant() {
   })
 
   if (info.isPending) {
-    return <div className="public-page"><p className="muted">Loading assistant…</p></div>
+    return <div className="public-page"><div className="spinner" aria-label="Loading" /></div>
   }
 
   if (info.isError) {
@@ -20,10 +23,11 @@ export default function PublicAssistant() {
     return (
       <div className="public-page">
         <div className="public-card">
-          <h1>{invalid ? 'Invalid link' : 'Something went wrong'}</h1>
+          <div className="public-icon" aria-hidden>{invalid ? '🔒' : '⚠️'}</div>
+          <h1>{invalid ? 'This link is no longer valid' : 'Something went wrong'}</h1>
           <p className="muted">
             {invalid
-              ? 'This assistant link is invalid or has been replaced. Please ask the organization for the current link.'
+              ? 'The assistant link is invalid or has been replaced. Please ask the organization for its current link.'
               : info.error.message}
           </p>
         </div>
@@ -32,12 +36,8 @@ export default function PublicAssistant() {
   }
 
   return (
-    <div className="public-page">
-      <div className="public-card">
-        <p className="muted small">Knowledge assistant</p>
-        <h1>{info.data.org_name}</h1>
-        <p className="muted">Ask questions about {info.data.org_name}'s documents. Chat is coming soon.</p>
-      </div>
+    <div className={`public-chat${embedded ? ' embedded' : ''}`}>
+      <ChatPanel token={token} orgName={info.data.org_name} variant={embedded ? 'embed' : 'page'} />
     </div>
   )
 }

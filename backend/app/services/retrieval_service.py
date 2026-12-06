@@ -143,3 +143,34 @@ def retrieve(
         max((c.similarity or 0 for c in results), default=None),
     )
     return results
+
+
+_OVERVIEW_SQL = text(
+    """
+    SELECT c.id, c.document_id, d.filename, c.page_number, c.text
+    FROM chunks c
+    JOIN documents d ON d.id = c.document_id AND d.org_id = :org_id AND d.status = 'ready'
+    WHERE c.org_id = :org_id AND c.chunk_index < :per_doc
+    ORDER BY d.created_at, c.chunk_index
+    LIMIT :max_total
+    """
+)
+
+
+def overview_chunks(db: Session, org_id: uuid.UUID, per_doc: int = 2, max_total: int = 10) -> list[RetrievedChunk]:
+    """The opening chunks of each of this org's documents — used to summarise the knowledge base."""
+    rows = db.execute(_OVERVIEW_SQL, {"org_id": org_id, "per_doc": per_doc, "max_total": max_total}).all()
+    db.rollback()
+    return [
+        RetrievedChunk(r.id, r.document_id, r.filename, r.page_number, r.text, 0.0, None, "overview")
+        for r in rows
+    ]
+
+
+def document_names(db: Session, org_id: uuid.UUID) -> list[str]:
+    rows = db.execute(
+        text("SELECT filename FROM documents WHERE org_id = :org_id AND status = 'ready' ORDER BY created_at"),
+        {"org_id": org_id},
+    ).scalars().all()
+    db.rollback()
+    return list(rows)

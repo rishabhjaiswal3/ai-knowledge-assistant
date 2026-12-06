@@ -1,0 +1,72 @@
+<!doctype html>
+<!--
+  Demo: an EXTERNAL website (not part of the app) embedding an organization's assistant.
+  Open this file directly from disk or from any other port, with your assistant token:
+    file:///…/embed-demo/index.html?token=YOUR_ASSISTANT_TOKEN
+  (Dashboard → Assistant shows the token in the link and the embed code.)
+  Optional: &app=http://localhost:5173  (where the assistant app runs)
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northbridge University — Student Portal (demo site)</title>
+  <style>
+    body { margin: 0; font-family: Georgia, serif; color: #1f2937; background: #f5f1e8; }
+    header { background: #0f3d3e; color: #fff; padding: 22px 40px; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 4px 0 0; opacity: .8; font-family: system-ui, sans-serif; font-size: 14px; }
+    main { max-width: 900px; margin: 0 auto; padding: 32px 40px; display: grid; grid-template-columns: 1fr 420px; gap: 32px; }
+    article h2 { margin-top: 0; }
+    .note { font-family: system-ui, sans-serif; font-size: 13px; background: #fff7e6; border: 1px solid #f3d9a4; padding: 10px 12px; border-radius: 8px; }
+    .missing { font-family: system-ui, sans-serif; background: #fdecea; border: 1px solid #f5c2bd; padding: 16px; border-radius: 8px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Northbridge University</h1>
+    <p>Student Portal · Scholarships & Financial Aid (example external website)</p>
+  </header>
+  <main>
+    <article>
+      <h2>Scholarships 2026</h2>
+      <p>Northbridge offers the Merit Scholarship, the Need-Based Grant and the Sports Scholarship.
+         Not sure which one you qualify for? Ask our assistant — it answers from the official
+         scholarship rules and shows the page it used.</p>
+      <p>Try: <em>"I'm a second-year student with a GPA of 3.7 and I already have a sports
+         scholarship. Am I eligible for the merit scholarship?"</em></p>
+      <p class="note">This page is a separate website. The assistant on the right (iframe) and the chat
+         button at the bottom-right (script) are both embedded from the Knowledge Assistant app using only
+         the public assistant token.</p>
+    </article>
+    <aside id="inline"></aside>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var token = params.get('token');
+      var app = (params.get('app') || 'http://localhost:5173').replace(/\/$/, '');
+      var inline = document.getElementById('inline');
+      if (!token) {
+        inline.innerHTML = '<div class="missing"><b>No assistant token.</b><br>Open this page as ' +
+          '<code>index.html?token=YOUR_TOKEN</code> (copy the token from Dashboard → Assistant).</div>';
+        return;
+      }
+      // 1) Inline iframe embed
+      var frame = document.createElement('iframe');
+      frame.src = app + '/a/' + encodeURIComponent(token) + '?embed=1';
+      frame.title = 'Knowledge assistant';
+      frame.style.cssText = 'width:100%;height:600px;border:1px solid #dde1e7;border-radius:12px;background:#fff';
+      inline.appendChild(frame);
+      // 2) Script embed (floating chat button) — the same snippet a website owner would paste
+      var s = document.createElement('script');
+      s.src = app + '/embed.js';
+      s.async = true;
+      s.setAttribute('data-token', token);
+      document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>

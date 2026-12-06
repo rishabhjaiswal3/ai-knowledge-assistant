@@ -14,6 +14,7 @@ class QuestionType(StrEnum):
     PROCEDURAL = "procedural"  # how to do something, steps
     DECISION = "decision"  # multi-condition: does my situation qualify?
     COMPARISON = "comparison"  # differences between two or more things
+    SUMMARY = "summary"  # overview of the documents / a whole document
     OUT_OF_SCOPE = "out_of_scope"  # unrelated to an organization knowledge base
 
 
@@ -115,6 +116,23 @@ TRAINING: list[tuple[str, QuestionType]] = [
     ("What's the difference between a transcript and a diploma supplement?", T.COMPARISON),
     ("How do the fees for domestic and international students compare?", T.COMPARISON),
     ("Savings account vs fixed deposit: which pays more interest?", T.COMPARISON),
+    # ── summary ───────────────────────────────────────────────
+    ("Summarize the documents for me.", T.SUMMARY),
+    ("Can you give me an overview of the knowledge base?", T.SUMMARY),
+    ("What topics do these documents cover?", T.SUMMARY),
+    ("Give me a short summary of the leave policy.", T.SUMMARY),
+    ("What is this document about?", T.SUMMARY),
+    ("Summarise the scholarship rules.", T.SUMMARY),
+    ("Tell me the key points of the handbook.", T.SUMMARY),
+    ("What information do you have?", T.SUMMARY),
+    ("Give me a brief overview of the expense policy.", T.SUMMARY),
+    ("What can I learn from these files?", T.SUMMARY),
+    ("tl;dr of the remote work policy", T.SUMMARY),
+    ("Highlight the main rules in the academic policies.", T.SUMMARY),
+    ("What are the most important things in this guide?", T.SUMMARY),
+    ("Explain the documents in a few sentences.", T.SUMMARY),
+    ("Which documents do you know about?", T.SUMMARY),
+    ("Recap the main points of the policy.", T.SUMMARY),
     # ── out of scope ──────────────────────────────────────────
     ("What's the weather like today?", T.OUT_OF_SCOPE),
     ("Write me a poem about the ocean.", T.OUT_OF_SCOPE),
@@ -165,6 +183,11 @@ TEST: list[tuple[str, QuestionType]] = [
     ("Which plan covers dental, the standard or the plus plan?", T.COMPARISON),
     ("Compare the internship and the apprenticeship options.", T.COMPARISON),
     ("How do on-campus and off-campus housing rules differ?", T.COMPARISON),
+    ("sumarize the document to me", T.SUMMARY),
+    ("Give me an overview of what's in the knowledge base.", T.SUMMARY),
+    ("What are the key points of the expense policy?", T.SUMMARY),
+    ("Briefly summarize the student services guide.", T.SUMMARY),
+    ("What subjects are covered in your documents?", T.SUMMARY),
     ("Can you tell me today's news headlines?", T.OUT_OF_SCOPE),
     ("Write a short story about a dragon.", T.OUT_OF_SCOPE),
     ("What is 17 times 23?", T.OUT_OF_SCOPE),

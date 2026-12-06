@@ -41,6 +41,8 @@ class Classification:
         """Where the ask pipeline sends the question."""
         if self.question_type == QuestionType.OUT_OF_SCOPE:
             return "out_of_scope"
+        if self.question_type == QuestionType.SUMMARY:
+            return "summary"
         return "decision_pipeline" if self.question_type in DECISION_TYPES else "answer"
 
 

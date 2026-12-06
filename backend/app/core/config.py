@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     embedding_model_id: str = "amazon.titan-embed-text-v2:0"
     embedding_dimensions: int = 1024
     max_question_chars: int = 1000
+    # Claude on Bedrock (via the US cross-region inference profile)
+    llm_model_id: str = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+    llm_timeout_seconds: int = 30
+    # Relevance gate: below this cosine similarity the knowledge base "doesn't contain" the answer
+    min_relevance_similarity: float = 0.15
+    # Abuse / cost limits for the public assistant
+    ask_rate_limit_per_minute: int = 15  # per assistant token + visitor IP
+    ask_daily_limit_per_org: int = 300
     max_retrieve_k: int = 20
 
     max_documents_per_org: int = 10
