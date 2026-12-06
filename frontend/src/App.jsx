@@ -4,6 +4,7 @@ import DashboardLayout from './layouts/DashboardLayout'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Placeholder from './pages/Placeholder'
+import KnowledgeBase from './pages/KnowledgeBase'
 
 export default function App() {
   return (
@@ -16,7 +17,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Navigate to="knowledge-base" replace />} />
-          <Route path="knowledge-base" element={<Placeholder title="Knowledge Base" note="PDF upload comes in Feature 3." />} />
+          <Route path="knowledge-base" element={<KnowledgeBase />} />
           <Route path="assistant" element={<Placeholder title="Assistant" note="Assistant URL and embed code come in Feature 6." />} />
           <Route path="usage" element={<Placeholder title="Usage" note="Analytics come in Feature 11." />} />
         </Route>

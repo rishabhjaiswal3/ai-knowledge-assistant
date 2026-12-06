@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core import storage
 from app.core.config import settings
-from app.core.exceptions import ConflictError, FileTooLargeError, InvalidFileError
+from app.core.exceptions import ConflictError, FileTooLargeError, InvalidFileError, NotFoundError
 from app.models import Document
 from app.schemas.document import DocumentLimits
 
@@ -78,8 +78,8 @@ def upload_document(db: Session, org_id: uuid.UUID, filename: str | None, data: 
     db.add(document)
     db.flush()  # assigns document.id, used as the stored file name
 
-    storage.save_pdf(org_id, document.id, data)
     try:
+        storage.save_pdf(org_id, document.id, data)
         db.commit()
     except Exception:
         db.rollback()
@@ -88,3 +88,29 @@ def upload_document(db: Session, org_id: uuid.UUID, filename: str | None, data: 
 
     logger.info("Uploaded document %s (%d pages) for org %s", document.id, page_count, org_id)
     return document
+
+def list_documents(db: Session, org_id: uuid.UUID) -> list[Document]:
+    """All documents of this org, newest first."""
+    return list(
+        db.scalars(
+            select(Document).where(Document.org_id == org_id).order_by(Document.created_at.desc())
+        )
+    )
+
+
+def delete_document(db: Session, org_id: uuid.UUID, document_id: uuid.UUID) -> None:
+    """Delete one document of this org: DB row first, then the stored file."""
+    document = db.scalar(
+        select(Document).where(Document.id == document_id, Document.org_id == org_id)
+    )
+    if document is None:
+        raise NotFoundError("Document not found")  # same answer for other orgs' documents
+
+    db.delete(document)
+    db.commit()
+    try:
+        storage.delete_pdf(org_id, document_id)
+    except Exception:
+        # The row is gone; a leftover file is harmless and invisible. Log and move on.
+        logger.exception("Could not delete stored file for document %s", document_id)
+    logger.info("Deleted document %s for org %s", document_id, org_id)

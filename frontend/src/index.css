@@ -66,3 +66,36 @@ input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
   .dash-body { flex-direction: column; }
   .dash-nav { width: auto; flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
 }
+
+/* ── Knowledge Base ───────────────────────── */
+.kb { max-width: 960px; }
+.kb-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.kb-header h2 { margin: 0; }
+.kb-limits { color: var(--muted); font-size: 14px; }
+.kb-subtitle { margin: 32px 0 12px; }
+.dropzone {
+  border: 2px dashed var(--border); border-radius: 14px; background: #fff;
+  padding: 40px 16px; text-align: center; transition: border-color 0.15s, background 0.15s;
+}
+.dropzone.dragging { border-color: var(--primary); background: #eef0ff; }
+.dropzone.disabled { opacity: 0.6; }
+.dropzone-title { font-weight: 600; margin: 0 0 14px; }
+.form-success {
+  color: #166534; background: #ecfdf3; border: 1px solid #b7e4c7;
+  padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-top: 16px;
+}
+.kb .form-error { margin-top: 16px; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: 12px; }
+.doc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.doc-table th, .doc-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.doc-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #fafbfc; }
+.doc-table tbody tr:last-child td { border-bottom: 0; }
+.doc-name { max-width: 320px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.doc-actions { text-align: right; }
+button.danger { background: #fff; color: var(--danger); border: 1px solid #f5c2bd; padding: 6px 12px; }
+button.danger:hover:not(:disabled) { background: #fdecea; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.badge-uploaded { background: #eef0ff; color: var(--primary); }
+.badge-processing { background: #fff7e6; color: #a15c00; }
+.badge-ready { background: #ecfdf3; color: #166534; }
+.badge-failed { background: #fdecea; color: var(--danger); }

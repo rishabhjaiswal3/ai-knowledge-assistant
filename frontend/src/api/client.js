@@ -25,15 +25,17 @@ function errorMessage(data, status) {
 }
 
 export async function apiFetch(path, { method = 'GET', body } = {}) {
+  // FormData (file uploads) sets its own multipart Content-Type with a boundary.
+  const isFormData = body instanceof FormData
   const headers = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
 
   let res
   try {
     res = await fetch(`${API_URL}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined || isFormData ? body : JSON.stringify(body),
       credentials: 'include', // send/receive the HTTP-only session cookie
     })
   } catch {
