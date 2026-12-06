@@ -40,3 +40,8 @@ class FileTooLargeError(AppError):
     """The uploaded file is bigger than the allowed size."""
     status_code: int = 413
 
+
+
+class ServiceUnavailableError(AppError):
+    """A dependency (Bedrock, ...) failed. Safe, generic message for the user."""
+    status_code: int = 503

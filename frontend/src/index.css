@@ -99,3 +99,4 @@ button.danger:hover:not(:disabled) { background: #fdecea; }
 .badge-processing { background: #fff7e6; color: #a15c00; }
 .badge-ready { background: #ecfdf3; color: #166534; }
 .badge-failed { background: #fdecea; color: var(--danger); }
+.badge-error { color: var(--danger); font-size: 12px; margin-top: 4px; white-space: normal; max-width: 220px; }

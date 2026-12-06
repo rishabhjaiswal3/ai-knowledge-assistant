@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     # Optional static keys (local dev / non-AWS hosts). Leave empty on AWS: the IAM role is used.
     aws_access_key_id: str | None = None
     aws_secret_access_key: SecretStr | None = None
+    # Bedrock (same embedding model as the ingest Lambda — must match chunks.embedding)
+    embedding_model_id: str = "amazon.titan-embed-text-v2:0"
+    embedding_dimensions: int = 1024
+    max_question_chars: int = 1000
+    max_retrieve_k: int = 20
+
     max_documents_per_org: int = 10
     max_pages_per_pdf: int = 20
     max_file_size_mb: int = 10

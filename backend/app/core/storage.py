@@ -2,7 +2,7 @@
 import uuid
 from functools import lru_cache
 from pathlib import Path
-import boto3
+from app.core import aws
 from app.core.config import settings
 
 
@@ -12,14 +12,7 @@ def object_key(org_id: uuid.UUID, document_id: uuid.UUID) -> str:
 
 @lru_cache
 def _s3():
-
-    secret = settings.aws_secret_access_key
-    session = boto3.Session(
-        profile_name=settings.aws_profile or None,
-        aws_access_key_id=settings.aws_access_key_id or None,
-        aws_secret_access_key=secret.get_secret_value() if secret else None,
-    )
-    return session.client("s3", region_name=settings.aws_region)
+    return aws.session().client("s3")
 
 
 def _local_path(key: str) -> Path:

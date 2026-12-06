@@ -13,11 +13,14 @@ function formatDate(iso) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+const STATUS_LABEL = { uploaded: 'Queued', processing: 'Processing…', ready: 'Ready', failed: 'Failed' }
+
 function StatusBadge({ status, error }) {
   return (
-    <span className={`badge badge-${status}`} title={error || undefined}>
-      {status}
-    </span>
+    <>
+      <span className={`badge badge-${status}`}>{STATUS_LABEL[status] ?? status}</span>
+      {status === 'failed' && error && <div className="badge-error">{error}</div>}
+    </>
   )
 }
 
@@ -28,7 +31,13 @@ export default function KnowledgeBase() {
   const [message, setMessage] = useState(null) // { type: 'error' | 'success', text }
 
   const limits = useQuery({ queryKey: [...DOCUMENTS_KEY, 'limits'], queryFn: getDocumentLimits })
-  const documents = useQuery({ queryKey: [...DOCUMENTS_KEY, 'list'], queryFn: listDocuments })
+  const documents = useQuery({
+    queryKey: [...DOCUMENTS_KEY, 'list'],
+    queryFn: listDocuments,
+    // While the ingest Lambda is working, check again every 3 s; stop once everything is ready/failed.
+    refetchInterval: (query) =>
+      query.state.data?.some((d) => d.status === 'uploaded' || d.status === 'processing') ? 3000 : false,
+  })
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: DOCUMENTS_KEY })
 
