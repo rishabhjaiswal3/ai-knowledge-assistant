@@ -189,7 +189,7 @@ button.ghost:hover:not(:disabled) { background: #f0f1f4; color: #1f2430; }
 .cm { max-width: min(720px, 86%); padding: 12px 16px; border-radius: 18px; font-size: 14.5px; line-height: 1.6; }
 .cm-user { background: var(--primary); color: #fff; border-bottom-right-radius: 6px; white-space: pre-wrap; box-shadow: 0 2px 8px rgba(79,70,229,.25); }
 .cm-bot { background: #fff; border: 1px solid #e8eaef; border-top-left-radius: 6px; box-shadow: 0 1px 2px rgba(17,24,39,.04); }
-.cm-text { margin: 0; white-space: pre-wrap; }
+.cm-text { margin: 0; }
 .cm-error { background: #fdecea; border-color: #f5c2bd; color: var(--danger); }
 .status-no_answer { background: #f9fafb; border-style: dashed; color: #4b5563; }
 .cm-flag { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
@@ -248,3 +248,14 @@ button.ghost:hover:not(:disabled) { background: #f0f1f4; color: #1f2430; }
 .dp-others li { font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .dp-kind { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted); background: #f3f4f6; border-radius: 4px; padding: 1px 6px; }
 .dp-missing { margin: 10px 0 0; font-size: 13px; color: #b45309; background: #fffbeb; border-radius: 8px; padding: 8px 10px; }
+.cm-text { white-space: normal; }
+.cm-p { margin: 0 0 8px; }
+.cm-p:last-child { margin-bottom: 0; }
+.cm-list { margin: 4px 0 8px; padding-left: 20px; }
+.cm-list li { margin: 3px 0; }
+.cm-list li.nested { margin-left: 18px; list-style-type: circle; }
+.cm-list:last-child { margin-bottom: 0; }
+.memory-note { margin-top: 14px !important; font-size: 12.5px !important; color: #6b7280; background: #f3f4f6; border-radius: 10px; padding: 8px 12px; display: inline-block; }
+.back-btn { background: transparent; color: #374151; border: 1px solid var(--border); padding: 6px 12px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.back-btn:hover:not(:disabled) { background: #f0f1f4; }
+.public-card .secondary { margin: 4px 0 12px; }

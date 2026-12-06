@@ -14,8 +14,7 @@ router = APIRouter(prefix="/api/public", tags=["public"])
 def ask(body: AskRequest, request: Request, db: DbSession):
     # org_id is derived from the assistant token inside the service — never from the request.
     client_ip = request.client.host if request.client else "unknown"
-    history = [t.model_dump() for t in body.history]
-    result = ask_service.ask(db, body.token, body.question, client_ip, history)
+    result = ask_service.ask(db, body.token, body.question, client_ip)
     if result.status == QuestionStatus.ERROR:  # logged; tell the visitor clearly
         return JSONResponse(status_code=503, content={"detail": result.answer})
     return AskResponse(

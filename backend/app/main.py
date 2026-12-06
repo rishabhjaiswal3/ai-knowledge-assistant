@@ -1,5 +1,7 @@
 import logging
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -16,7 +18,27 @@ logger = logging.getLogger(__name__)
 
 UNEXPECTED_ERROR = "Something went wrong. Please try again."
 
-app = FastAPI(title=settings.app_name)
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Warm up so the first visitor question isn't slow: classifier, AWS clients, DB pool."""
+    from sqlalchemy import text
+
+    from app.ai import classifier
+    from app.core import embeddings, llm
+    from app.db.session import engine
+
+    try:
+        classifier._model()
+        embeddings._bedrock()
+        llm._client()
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:
+        logging.getLogger(__name__).exception("Warm-up failed (the app still starts)")
+    yield
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

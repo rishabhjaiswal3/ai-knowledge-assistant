@@ -3,16 +3,9 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 
 
-class HistoryTurn(BaseModel):
-    question: str = Field(max_length=settings.max_question_chars)
-    answer: str = Field(max_length=2000)
-
-
 class AskRequest(BaseModel):
     token: str = Field(min_length=1, max_length=64)
     question: str = Field(max_length=settings.max_question_chars)
-    # Last few turns of this chat (kept in the browser; the server stores no session).
-    history: list[HistoryTurn] = Field(default_factory=list, max_length=6)
 
 
 class Reference(BaseModel):

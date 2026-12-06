@@ -27,26 +27,58 @@ function initials(name = '') {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'A'
 }
 
-// "…24 days [1]." → text with small citation badges
+// Inline formatting: **bold** and [1] / [1][2] / [1, 2] citation badges. No HTML is ever injected.
+function Inline({ text, byIndex }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\[\d+(?:\s*,\s*\d+)*\])/g)
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{part.slice(2, -2)}</strong>
+    const cite = part.match(/^\[(.+)\]$/)
+    if (cite) {
+      return cite[1].split(',').map((n) => {
+        const ref = byIndex[Number(n.trim())]
+        return (
+          <sup key={`${i}-${n}`} className="cite" title={ref ? ref.reference : undefined}>{n.trim()}</sup>
+        )
+      })
+    }
+    return part
+  })
+}
+
+// Light markdown: paragraphs, "- " bullets (nested by indent), "1. " numbered steps.
 function AnswerText({ text, references }) {
   const byIndex = Object.fromEntries(references.map((r) => [r.index, r]))
-  const parts = text.split(/(\[\d+(?:\s*,\s*\d+)*\])/g)
-  return (
-    <p className="cm-text">
-      {parts.map((part, i) => {
-        const m = part.match(/^\[(.+)\]$/)
-        if (!m) return part
-        return m[1].split(',').map((n) => {
-          const ref = byIndex[Number(n.trim())]
-          return (
-            <sup key={`${i}-${n}`} className="cite" title={ref ? ref.reference : undefined}>
-              {n.trim()}
-            </sup>
-          )
-        })
-      })}
-    </p>
-  )
+  const blocks = []
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/\s+$/, '')
+    if (!line.trim()) { blocks.push({ kind: 'gap' }); continue }
+    const bullet = line.match(/^(\s*)[-•*]\s+(.*)$/)
+    const step = line.match(/^(\s*)(\d+)[.)]\s+(.*)$/)
+    if (bullet) blocks.push({ kind: 'li', ordered: false, depth: bullet[1].length >= 2 ? 1 : 0, text: bullet[2] })
+    else if (step) blocks.push({ kind: 'li', ordered: true, depth: step[1].length >= 2 ? 1 : 0, text: step[3] })
+    else blocks.push({ kind: 'p', text: line.trim() })
+  }
+  const out = []
+  let list = null
+  const flush = () => {
+    if (list) out.push(list.ordered
+      ? <ol key={out.length} className="cm-list">{list.items}</ol>
+      : <ul key={out.length} className="cm-list">{list.items}</ul>)
+    list = null
+  }
+  blocks.forEach((b, i) => {
+    if (b.kind === 'li') {
+      if (!list || list.ordered !== b.ordered) { flush(); list = { ordered: b.ordered, items: [] } }
+      list.items.push(
+        <li key={i} className={b.depth ? 'nested' : undefined}><Inline text={b.text} byIndex={byIndex} /></li>,
+      )
+    } else {
+      flush()
+      if (b.kind === 'p') out.push(<p key={i} className="cm-p"><Inline text={b.text} byIndex={byIndex} /></p>)
+    }
+  })
+  flush()
+  return <div className="cm-text">{out}</div>
 }
 
 function Sources({ references }) {
@@ -148,14 +180,14 @@ function AssistantMessage({ msg, orgName }) {
 }
 
 /** The chat used by the public page, the embedded iframe and the dashboard preview drawer. */
-export default function ChatPanel({ token, orgName, onClose, variant = 'page' }) {
+export default function ChatPanel({ token, orgName, onClose, onBack, variant = 'page' }) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const endRef = useRef(null)
   const inputRef = useRef(null)
 
   const ask = useMutation({
-    mutationFn: ({ question, history }) => askQuestion(token, question, history),
+    mutationFn: (question) => askQuestion(token, question),
     onSuccess: (data) => setMessages((m) => [...m, { role: 'assistant', data }]),
     onError: (err) =>
       setMessages((m) => [
@@ -178,20 +210,17 @@ export default function ChatPanel({ token, orgName, onClose, variant = 'page' })
   function send() {
     const question = input.trim()
     if (!question || ask.isPending) return
-    // Last 3 answered turns go along as context, so follow-ups like "are you sure?" work.
-    const history = []
-    messages.forEach((m, i) => {
-      const next = messages[i + 1]
-      if (m.role === 'user' && next?.data) history.push({ question: m.text, answer: next.data.answer.slice(0, 2000) })
-    })
     setMessages((m) => [...m, { role: 'user', text: question }])
     setInput('')
-    ask.mutate({ question, history: history.slice(-3) })
+    ask.mutate(question) // each question is answered on its own (no conversation memory)
   }
 
   return (
     <div className={`chat chat-${variant}`}>
       <header className="chat-head">
+        {onBack && (
+          <button type="button" className="back-btn" onClick={onBack} aria-label="Back to dashboard">← Dashboard</button>
+        )}
         <div className="avatar avatar-lg" aria-hidden>{initials(orgName)}</div>
         <div className="chat-head-text">
           <div className="chat-head-title">{orgName}</div>
@@ -213,6 +242,7 @@ export default function ChatPanel({ token, orgName, onClose, variant = 'page' })
             <div className="avatar avatar-xl" aria-hidden>{initials(orgName)}</div>
             <h2>How can we help?</h2>
             <p>Ask anything covered by {orgName}'s documents. Every answer shows the document and page it comes from.</p>
+            <p className="memory-note">ℹ️ The assistant doesn't remember your previous messages — please ask each question in full.</p>
           </div>
         )}
         {messages.map((m, i) =>
@@ -262,7 +292,7 @@ export default function ChatPanel({ token, orgName, onClose, variant = 'page' })
           ➤
         </button>
       </form>
-      <div className="chat-foot">Enter to send · Shift + Enter for a new line</div>
+      <div className="chat-foot">Each question is answered on its own (no memory of earlier messages) · Enter to send · Shift + Enter for a new line</div>
     </div>
   )
 }

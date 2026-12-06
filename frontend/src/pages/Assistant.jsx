@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useOutletContext } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAssistant, regenerateAssistant } from '../api/assistant'
 
@@ -87,9 +87,9 @@ export default function Assistant() {
             <input id="assistant-url" readOnly value={assistant.data.url} onFocus={(e) => e.target.select()} />
             <CopyButton text={assistant.data.url} />
             <button type="button" onClick={openAssistant}>Preview</button>
-            <a className="button-link" href={assistant.data.url} target="_blank" rel="noreferrer">
-              Open in new tab ↗
-            </a>
+            <Link className="button-link" to={`${new URL(assistant.data.url).pathname}?from=dashboard`}>
+              Open full page
+            </Link>
           </div>
           <p className="muted small">
             Created {new Date(assistant.data.created_at).toLocaleString()}. The link contains a random token only —

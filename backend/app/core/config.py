@@ -34,8 +34,9 @@ class Settings(BaseSettings):
     embedding_model_id: str = "amazon.titan-embed-text-v2:0"
     embedding_dimensions: int = 1024
     max_question_chars: int = 1000
-    # Claude on Bedrock (via the US cross-region inference profile)
-    llm_model_id: str = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+    # LLM on Bedrock (US cross-region inference profile). Amazon Nova 2 Lite works on any account;
+    # Claude (e.g. us.anthropic.claude-haiku-4-5-20251001-v1:0) needs the Anthropic use-case form first.
+    llm_model_id: str = "us.amazon.nova-2-lite-v1:0"
     llm_timeout_seconds: int = 30
     # Relevance gate: below this cosine similarity the knowledge base "doesn't contain" the answer
     min_relevance_similarity: float = 0.15

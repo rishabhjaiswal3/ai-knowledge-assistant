@@ -108,8 +108,6 @@ def retrieve(
     if query_vector is None:
         query_vector = embed_query(question)
 
-    # pgvector 0.8: keep scanning the HNSW index until enough rows pass the org_id filter.
-    db.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
     rows = db.execute(
         _HYBRID_SQL,
         {
@@ -121,7 +119,7 @@ def retrieve(
             "k": k,
         },
     ).all()
-    db.rollback()  # end the read transaction (also resets SET LOCAL)
+    db.rollback()  # end the read transaction
 
     results = [
         RetrievedChunk(

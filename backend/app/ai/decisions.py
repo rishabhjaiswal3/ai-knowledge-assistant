@@ -77,11 +77,11 @@ class DecompositionResult:
     output_tokens: int = 0
 
 
-def decompose(question: str, chunks: list[RetrievedChunk], history: list[dict] | None = None) -> DecompositionResult:
+def decompose(question: str, chunks: list[RetrievedChunk]) -> DecompositionResult:
     """LLM extracts rules (with sources) and the user's facts. Validated with Pydantic."""
     result = llm.call_tool(
         system=prompts.DECOMPOSE_SYSTEM,
-        user=f"{prompts.format_documents(chunks)}\n\n{prompts.wrap_question(question, history)}",
+        user=f"{prompts.format_documents(chunks)}\n\n{prompts.wrap_question(question)}",
         tool_name=prompts.DECOMPOSE_TOOL["name"],
         tool_description=prompts.DECOMPOSE_TOOL["description"],
         schema=prompts.DECOMPOSE_TOOL["schema"],
