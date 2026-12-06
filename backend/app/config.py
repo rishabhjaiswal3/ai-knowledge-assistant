@@ -8,5 +8,6 @@ class Settings(BaseSettings):
     app_name: str = "AI Knowledge Assistant"
     debug: bool = False
     frontend_urls: list[str] = ["http://localhost:5173"]
+    database_url: str
 
 settings = Settings()
