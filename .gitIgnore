@@ -1,0 +1,33 @@
+# ── Secrets ──────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Python ───────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ── Node / Frontend ──────────────────────
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+
+# ── App data (uploaded PDFs: private) ────
+storage/
+uploads/
+
+# ── Editor / OS ──────────────────────────
+.vscode/
+.idea/
+.DS_Store
+*.log
