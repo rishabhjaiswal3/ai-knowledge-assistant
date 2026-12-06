@@ -33,3 +33,7 @@ uploads/
 *.log
 # ── Generated test PDFs ──────────────────
 test-data/limits/
+
+# ── Lambda layer build output ────────────
+lambda/layer/
+*.zip

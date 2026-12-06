@@ -1,0 +1,9 @@
+# Dependencies of lambda_function.py, shipped to AWS as a Lambda layer (zip with a top-level python/ folder).
+# boto3 is already included in the Lambda Python runtime.
+#
+# Build the layer (from lambda/, for an x86_64 function):
+#   uv pip install -r requirements.txt --target layer/python --python-version 3.12 \
+#     --python-platform x86_64-manylinux2014 --only-binary :all:
+#   cd layer && zip -r layer.zip python
+pymupdf==1.26.*
+pg8000==1.31.*

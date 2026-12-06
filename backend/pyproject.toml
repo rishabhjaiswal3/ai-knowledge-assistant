@@ -11,6 +11,7 @@ dependencies = [
     "alembic>=1.20.1",
     "boto3>=1.44.19",
     "fastapi>=0.165.2",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
@@ -25,4 +26,5 @@ dependencies = [
 [dependency-groups]
 dev = [
     "moto>=5.2.6",
+    "pytest>=9.2.0",
 ]

@@ -2,6 +2,7 @@
 
 from app.models.organization import Organization
 from app.models.user import User
-from app.models.document import Document
+from app.models.document import Document, DocumentStatus
+from app.models.chunk import Chunk
 
-__all__ = ["Organization", "User", "Document", "DocumentStatus"]
+__all__ = ["Organization", "User", "Document", "DocumentStatus", "Chunk"]
