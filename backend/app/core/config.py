@@ -1,6 +1,7 @@
 from typing import Literal
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +20,13 @@ class Settings(BaseSettings):
 
     # Knowledge base limits (from the assignment)
     storage_dir: Path = Path("storage")  # private folder, never served over HTTP
+    storage_backend: Literal["local", "s3"] = "local"
+    s3_bucket: str
+    aws_region: str = "us-east-1"
+    aws_profile: str | None = None  # optional: a profile from ~/.aws/credentials
+    # Optional static keys (local dev / non-AWS hosts). Leave empty on AWS: the IAM role is used.
+    aws_access_key_id: str | None = None
+    aws_secret_access_key: SecretStr | None = None
     max_documents_per_org: int = 10
     max_pages_per_pdf: int = 20
     max_file_size_mb: int = 10

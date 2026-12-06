@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "boto3>=1.44.19",
     "fastapi>=0.165.2",
     "psycopg[binary]>=3.3.9",
     "pwdlib[argon2]>=0.4.2",
@@ -19,4 +20,9 @@ dependencies = [
     "python-multipart>=0.0.34",
     "sqlalchemy>=2.1.10",
     "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "moto>=5.2.6",
 ]

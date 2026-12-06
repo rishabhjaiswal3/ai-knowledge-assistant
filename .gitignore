@@ -31,3 +31,5 @@ uploads/
 .idea/
 .DS_Store
 *.log
+# ── Generated test PDFs ──────────────────
+test-data/limits/
