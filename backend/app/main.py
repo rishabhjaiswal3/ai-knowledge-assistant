@@ -1,12 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
 
+app = FastAPI(title=settings.app_name)
+origins = settings.frontend_urls
 
-app = FastAPI()
-origins = [
-    "http://localhost",
-    "http://localhost:5173",
-]
 
 app.add_middleware(
     CORSMiddleware,
