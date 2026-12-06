@@ -1,7 +1,8 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-# In the Settings class, add model_config = SettingsConfigDict(env_file=".env")
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
 
@@ -11,5 +12,7 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: str
     jwt_expire_minutes: int = 60
+    cookie_secure: bool = False  # set True in production (HTTPS only)
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
 settings = Settings()
