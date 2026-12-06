@@ -30,8 +30,10 @@ export function AuthProvider({ children }) {
     try {
       await logoutRequest()
     } finally {
-      queryClient.clear() // drop the previous org's cached data
+      // Mark "logged out" on the SAME query the app is watching (removing it first would leave
+      // components subscribed to the old, still-logged-in entry), then drop every other org's data.
       queryClient.setQueryData(ME_KEY, null)
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== ME_KEY[0] })
     }
   }, [queryClient])
 

@@ -10,8 +10,7 @@ from app.db.base import Base
 
 class QuestionStatus(StrEnum):
     ANSWERED = "answered"
-    NO_ANSWER = "no_answer"  # knowledge base doesn't contain it / out of scope
-    HUMAN_REVIEW = "human_review"  # decision couldn't be made safely
+    NO_ANSWER = "no_answer"  # the knowledge base doesn't contain the answer
     ERROR = "error"  # LLM / service failure
 
 
@@ -23,12 +22,9 @@ class Question(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
     question: Mapped[str] = mapped_column(Text)
-    question_type: Mapped[str | None] = mapped_column(String(30))
-    type_confidence: Mapped[float | None] = mapped_column(Float)
     status: Mapped[str] = mapped_column(String(20))
     answer: Mapped[str | None] = mapped_column(Text)
     references: Mapped[list | None] = mapped_column(JSON)
-    decisions: Mapped[dict | None] = mapped_column(JSON)
     best_similarity: Mapped[float | None] = mapped_column(Float)
     latency_ms: Mapped[int] = mapped_column(Integer)
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)

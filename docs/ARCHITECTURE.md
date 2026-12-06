@@ -16,7 +16,7 @@ flowchart LR
   subgraph AWS
     S3[(S3 private bucket<br/>orgs/&lt;org&gt;/&lt;doc&gt;.pdf)]
     L[Ingest Lambda<br/>extract · chunk · embed]
-    BR[Bedrock<br/>Titan embeddings · Claude Haiku 4.5]
+    BR[Bedrock<br/>Titan embeddings · Nova 2 Lite LLM]
     SM[Secrets Manager]
     CW[CloudWatch logs]
   end
@@ -38,24 +38,30 @@ flowchart LR
   AUTH --> PG
 ```
 
-## Ask pipeline (where the LLM is used vs System 1)
+## Ingestion (when a PDF is uploaded)
+
+```mermaid
+flowchart LR
+  U[Upload] --> V[FastAPI validates<br/>count · size · real PDF · pages]
+  V --> S[S3 orgs/org_id/doc_id.pdf]
+  S -->|trigger| L[Lambda]
+  L --> X[Extract text per page<br/>PyMuPDF]
+  X --> C[Chunk ~2000 chars, 300 overlap<br/>never crosses a page]
+  C --> E[Titan embeddings<br/>1024-d]
+  E --> P[(chunks table<br/>org_id · page · text · vector)]
+  P --> R[documents.status = ready]
+```
+
+## Answering a question
 
 ```mermaid
 flowchart TD
-  Q[Visitor question + assistant token] --> T[Token → org_id<br/><i>plain code</i>]
-  T --> E[Titan embedding<br/><i>once per question</i>]
-  E --> C[Question classifier<br/><b>System 1</b>: logistic regression]
-  E --> R[Hybrid retrieval<br/>pgvector + full-text, RRF<br/><i>always WHERE org_id</i>]
-  R --> G{Relevance gate<br/><i>plain code</i>}
-  G -->|not relevant| N[“Not in the knowledge base”<br/>no LLM call]
-  C -->|direct / policy / procedural / comparison| A[Claude: answer only from chunks<br/><b>LLM</b>]
-  C -->|decision| DE[Claude: decompose → strict JSON<br/>rules + user facts + sources<br/><b>LLM</b>, Pydantic-validated]
-  DE --> P[Parallel decisions — <b>System 1</b>]
-  P --> B[Boolean: each rule met?<br/>typed evaluator]
-  P --> CH[Choice: which policy applies?]
-  B --> S[Score: 0–1 support]
-  B & CH & S --> CO[Combiner — <i>plain code</i><br/>eligible / not eligible /<br/>missing info / human review]
-  CO --> X[Claude explains the decision<br/><b>LLM</b>, cannot change it]
-  A & X --> V[Verify citations in code<br/>→ answer + “File.pdf — Page N”]
+  Q[Visitor question + assistant token] --> T[Token → org_id<br/>only trusted tenant source]
+  T --> G[Validate question · rate limits]
+  G --> E[Titan embedding of the question]
+  E --> S[Semantic search: top 5 chunks<br/>pgvector cosine, WHERE org_id = …]
+  S --> L[LLM answers only from those 5 chunks<br/>structured output: answer + citations]
+  L --> V[Citations verified in code<br/>→ “File.pdf — Page N”]
   V --> LOG[(questions log)]
+  V --> A[Answer + sources to the visitor]
 ```

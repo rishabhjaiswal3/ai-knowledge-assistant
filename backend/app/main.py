@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import admin, ask, assistant, auth, classify, documents, search
+from app.api.routes import admin, ask, assistant, auth, documents
 from app.core.config import settings
 from app.core.exceptions import AppError, AuthenticationError
 
@@ -20,15 +20,13 @@ UNEXPECTED_ERROR = "Something went wrong. Please try again."
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Warm up so the first visitor question isn't slow: classifier, AWS clients, DB pool."""
+    """Warm up so the first visitor question isn't slow: AWS clients and the DB pool."""
     from sqlalchemy import text
 
-    from app.ai import classifier
     from app.core import embeddings, llm
     from app.db.session import engine
 
     try:
-        classifier._model()
         embeddings._bedrock()
         llm._client()
         with engine.connect() as conn:
@@ -68,10 +66,8 @@ async def handle_unexpected_error(request: Request, exc: Exception) -> JSONRespo
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(documents.router)
-app.include_router(search.router)
 app.include_router(assistant.admin_router)
 app.include_router(assistant.public_router)
-app.include_router(classify.router)
 app.include_router(ask.router)
 
 @app.get("/api/health", tags=["health"])

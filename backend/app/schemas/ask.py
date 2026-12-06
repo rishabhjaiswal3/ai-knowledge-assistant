@@ -17,10 +17,7 @@ class Reference(BaseModel):
 
 
 class AskResponse(BaseModel):
-    status: str  # answered | no_answer | human_review
+    status: str  # answered | no_answer
     answer: str
-    question_type: str | None
-    type_confidence: float | None
     references: list[Reference]
-    decision: dict | None  # topic, logic, outcome, missing_facts, decisions[]
     latency_ms: int

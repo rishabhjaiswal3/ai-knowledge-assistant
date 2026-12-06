@@ -20,9 +20,6 @@ def ask(body: AskRequest, request: Request, db: DbSession):
     return AskResponse(
         status=result.status,
         answer=result.answer,
-        question_type=result.question_type,
-        type_confidence=result.type_confidence,
         references=result.references,
-        decision=result.decision,
         latency_ms=result.latency_ms,
     )

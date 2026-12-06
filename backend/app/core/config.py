@@ -38,12 +38,9 @@ class Settings(BaseSettings):
     # Claude (e.g. us.anthropic.claude-haiku-4-5-20251001-v1:0) needs the Anthropic use-case form first.
     llm_model_id: str = "us.amazon.nova-2-lite-v1:0"
     llm_timeout_seconds: int = 30
-    # Relevance gate: below this cosine similarity the knowledge base "doesn't contain" the answer
-    min_relevance_similarity: float = 0.15
     # Abuse / cost limits for the public assistant
     ask_rate_limit_per_minute: int = 15  # per assistant token + visitor IP
     ask_daily_limit_per_org: int = 300
-    max_retrieve_k: int = 20
 
     max_documents_per_org: int = 10
     max_pages_per_pdf: int = 20
