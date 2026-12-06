@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
 
+    # Base URL of the frontend; assistant links are <public_app_url>/a/<token>
+    public_app_url: str = "http://localhost:5173"
+
     # Knowledge base limits (from the assignment)
     storage_dir: Path = Path("storage")  # private folder, never served over HTTP
     storage_backend: Literal["local", "s3"] = "local"

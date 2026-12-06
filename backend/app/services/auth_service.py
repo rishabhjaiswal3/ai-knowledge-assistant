@@ -18,6 +18,7 @@ from app.core.security import (
     verify_password,
 )
 from app.models import Organization, User
+from app.services import assistant_service
 
 EMAIL_TAKEN = "Email already registered"
 INVALID_CREDENTIALS = "Invalid email or password"
@@ -43,6 +44,7 @@ def register_organization(db: Session, org_name: str, email: str, password: str)
 
     user = User(org_id=org.id, email=email, password_hash=hash_password(password))
     db.add(user)
+    assistant_service.create_assistant(db, org.id)  # every org gets an assistant link
     try:
         db.commit()
     except IntegrityError as exc:  # two sign-ups with the same email at the same moment

@@ -4,5 +4,6 @@ from app.models.organization import Organization
 from app.models.user import User
 from app.models.document import Document, DocumentStatus
 from app.models.chunk import Chunk
+from app.models.assistant import Assistant
 
-__all__ = ["Organization", "User", "Document", "DocumentStatus", "Chunk"]
+__all__ = ["Organization", "User", "Document", "DocumentStatus", "Chunk", "Assistant"]

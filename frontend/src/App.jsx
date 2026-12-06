@@ -5,6 +5,8 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Placeholder from './pages/Placeholder'
 import KnowledgeBase from './pages/KnowledgeBase'
+import Assistant from './pages/Assistant'
+import PublicAssistant from './pages/PublicAssistant'
 
 export default function App() {
   return (
@@ -18,10 +20,13 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Navigate to="knowledge-base" replace />} />
           <Route path="knowledge-base" element={<KnowledgeBase />} />
-          <Route path="assistant" element={<Placeholder title="Assistant" note="Assistant URL and embed code come in Feature 6." />} />
+          <Route path="assistant" element={<Assistant />} />
           <Route path="usage" element={<Placeholder title="Usage" note="Analytics come in Feature 11." />} />
         </Route>
       </Route>
+
+      {/* Public, no login: visitors open the assistant link */}
+      <Route path="/a/:token" element={<PublicAssistant />} />
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
